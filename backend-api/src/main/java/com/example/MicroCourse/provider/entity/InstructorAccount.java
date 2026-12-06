@@ -3,6 +3,7 @@ package com.example.MicroCourse.provider.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.persistence.Column;
 
 @Entity 
 public class InstructorAccount {
@@ -17,7 +18,7 @@ public class InstructorAccount {
     private String email;
 
     @NotBlank(message = "Password is required")
-    @Column(nullable = false)
+    @Column(name = "password_hash", nullable = false)
     private String password;
 
     @OneToOne 

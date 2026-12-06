@@ -9,6 +9,10 @@
 <body class="bg-light">
 
 <div class="container mt-5">
+    <div class="mb-3">
+        <a href="/" class="btn btn-outline-secondary">Home</a>
+        <a href="/instructors" class="btn btn-outline-secondary">All Instructors</a>
+    </div>
     <div class="card shadow p-4">
         <h2 class="mb-4">Instructor Profile</h2>
         <#if successMessage??>
@@ -24,12 +28,12 @@
 
         <p><strong>Profile Description:</strong> ${instructor.profileDescription!"Not provided"}</p>
 
-        <a herf="/instructors/${instructor.id}/courses/new"
+        <a href="/instructors/${instructor.id}/courses/new"
            class="btn btn-success me-2">
            Publish a Course
         </a>
 
-        <a herf="/instructors/${instructor.id}/courses"
+        <a href="/instructors/${instructor.id}/courses"
            class="btn btn-primary me-2">
            View My Courses
         </a>
@@ -37,10 +41,10 @@
         <form action="/instructors/${instructor.id}/delete"
               method="post"
               onsubmit="return confirm('Are you sure you want to delete this instructor?');">
-
-              <button type="submit" class="btn btn-danger">
+            
+                <button type="submit" class="btn btn-danger">
                     Delete Profile
-              </button>
+                </button>
         </form>
         
             

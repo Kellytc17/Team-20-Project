@@ -8,6 +8,10 @@
 </head>
 <body>
 <div class="container mt-5">
+    <div class="d-flex gap-2 mb-3">
+        <a href="/" class="btn btn-outline-secondary">Home</a>
+        <a href="/instructors/${instructorId}" class="btn btn-outline-secondary">Back to My Profile</a>
+    </div>
 
     <h1>My Published Courses</h1>
 
