@@ -19,7 +19,8 @@ public class CourseBrowseController {
     }
 
     @GetMapping 
-    public String showHomePage() {
+    public String showHomePage(Model model) {
+        model.addAttribute("courses", courseService.getAllCourses());
         return "index";
     }
 
