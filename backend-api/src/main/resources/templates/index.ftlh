@@ -33,6 +33,10 @@
                 </li>
 
                 <li class="nav-item">
+                    <a class="nav-link" href="/#how-it-works">How It Works</a>
+                </li>
+
+                <li class="nav-item">
                     <a class="nav-link" href="/instructors">Instructors</a>
                 </li>
             </ul>
@@ -188,106 +192,83 @@
 
 <section class="py-5">
     <div class="container">
-
         <div class="text-center mb-5">
             <h2 class="fw-bold">Featured Courses</h2>
-
             <p class="text-muted">
-                Explore our popular micro-courses and learn for free.
-            </p>
-
-            <p class="fw-bold">
-                Courses are free to access, while certificates are available for purchase.
+                Explore courses created by our instructors.
             </p>
         </div>
-
         <div class="row g-4">
-
-            <div class="col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body d-flex flex-column">
-
-                        <span class="badge text-bg-primary mb-2 align-self-start">
-                            Technology
-                        </span>
-
-                        <h5 class="card-title fw-bold">
-                            Introduction to Python
-                        </h5>
-
-                        <p class="card-text text-muted">
-                            Learn the basics of Python programming
-                            through short and focused lessons.
-                        </p>
-
-                        <div class="mt-auto">
-                            <p class="fw-bold text-success mb-1">Free Course</p>
-                            <p class="text-muted mb-3">Certificate: $129.99</p>
-
-                            <a href="/courses" class="btn btn-outline-primary">
-                                View Courses
-                            </a>
+            <#if courses?has_content>
+                <#list courses as course>
+                    <div class="col-md-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body d-flex flex-column">
+                                <span class="badge text-bg-primary mb-2 align-self-start">
+                                    ${course.topic!"Course"}
+                                </span>
+                                <h5 class="card-title fw-bold">
+                                    ${course.title?html}
+                                </h5>
+                                <p class="card-text text-muted">
+                                    ${course.description!""}
+                                </p>
+                                <div class="mt-auto">
+                                    <p class="fw-bold mb-3">
+                                        Price: $${course.price}
+                                    </p>
+                                    <a href="/courses" class="btn btn-outline-primary">
+                                        View Courses
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                     </div>
+                </#list>
+            <#else>
+                <div class="col-12 text-center">
+                    <p class="text-muted">
+                        No courses are available yet. Check back soon!
+                    </p>
                 </div>
-            </div>
+            </#if>
+        </div>
+    </div>
+</section>
 
+<section class="py-5 bg-light" id="how-it-works">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How It Works</h2>
+            <p class="text-muted">
+                Getting started with MicroCourse is simple.
+            </p>
+        </div>
+        <div class="row g-4 text-center">
             <div class="col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body d-flex flex-column">
-
-                        <span class="badge text-bg-success mb-2 align-self-start">
-                            Business
-                        </span>
-
-                        <h5 class="card-title fw-bold">
-                            Introduction to Marketing
-                        </h5>
-
-                        <p class="card-text text-muted">
-                            Learn basic marketing concepts and
-                            strategies through bite-sized lessons.
-                        </p>
-
-                        <div class="mt-auto">
-                            <p class="fw-bold text-success mb-1">Free Course</p>
-                            <p class="text-muted mb-3">Certificate: $99.99</p>
-
-                            <a href="/courses" class="btn btn-outline-primary">
-                                View Courses
-                            </a>
-                        </div>
-                    </div>
+                <div class="p-4 h-100">
+                    <h4 class="fw-bold">1. Explore Courses</h4>
+                    <p class="text-muted">
+                        Browse available courses and find topics that interest you.
+                    </p>
                 </div>
             </div>
-
             <div class="col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body d-flex flex-column">
-
-                        <span class="badge text-bg-warning mb-2 align-self-start">
-                            Personal Development
-                        </span>
-
-                        <h5 class="card-title fw-bold">Study Skills 101</h5>
-
-                        <p class="card-text text-muted">
-                            Build better study habits and improve
-                            your learning skills.
-                        </p>
-
-                        <div class="mt-auto">
-                            <p class="fw-bold text-success mb-1">Free Course</p>
-                            <p class="text-muted mb-3">Certificate: $00.00</p>
-
-                            <a href="/courses" class="btn btn-outline-primary">
-                                View Courses
-                            </a>
-                        </div>
-                    </div>
+                <div class="p-4 h-100">
+                    <h4 class="fw-bold">2. Learn at Your Pace</h4>
+                    <p class="text-muted">
+                        Work through course lessons and learn at a pace that works for you.
+                    </p>
                 </div>
             </div>
-
+            <div class="col-md-4">
+                <div class="p-4 h-100">
+                    <h4 class="fw-bold">3. Track Your Progress</h4>
+                    <p class="text-muted">
+                        Keep up with your learning and stay organized as you take courses.
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
 </section>
