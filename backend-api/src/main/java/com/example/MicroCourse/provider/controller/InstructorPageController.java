@@ -4,6 +4,8 @@ import com.example.MicroCourse.provider.entity.Instructor;
 import com.example.MicroCourse.provider.entity.InstructorAccount;
 import com.example.MicroCourse.provider.service.InstructorService;
 import com.example.MicroCourse.provider.service.InstructorAccountService;
+import com.example.MicroCourse.provider.entity.Review;
+import com.example.MicroCourse.provider.service.ReviewService;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Locale;
 
 
 @Controller 
@@ -21,9 +27,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class InstructorPageController {
     private final InstructorService instructorService;
     private final InstructorAccountService accountService;
-    public InstructorPageController(InstructorService instructorService, InstructorAccountService accountService) {
+    private final ReviewService reviewService;
+    public InstructorPageController(InstructorService instructorService, InstructorAccountService accountService, ReviewService reviewService) {
         this.instructorService = instructorService;
         this.accountService = accountService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping("/login")
@@ -95,6 +103,76 @@ public class InstructorPageController {
     public String deleteInstructor(@PathVariable Long id) {
         instructorService.deleteInstructor(id);
         return "redirect:/instructors";
+    }
+
+    @GetMapping("/{id}/reviews")
+    public String showInstructorReviews(@PathVariable Long id, Model model) {
+
+        Instructor instructor = instructorService.getInstructorById(id);
+
+        List<Review> reviews = reviewService.getReviewsByInstructor(id);
+
+        double averageRating = reviews.stream()
+                .mapToInt(Review::getRating)
+                .average()
+                .orElse(0.0);
+
+        long fiveStarCount = reviews.stream()
+                .filter(review -> review.getRating() == 5).count();
+
+        long fourStarCount = reviews.stream()
+                .filter(review -> review.getRating() == 4).count();
+
+        long threeStarCount = reviews.stream()
+                .filter(review -> review.getRating() == 3).count();
+
+        long twoStarCount = reviews.stream()
+                .filter(review -> review.getRating() == 2).count();
+
+        long oneStarCount = reviews.stream()
+                .filter(review -> review.getRating() == 1).count();
+
+        model.addAttribute("instructor", instructor);
+        model.addAttribute("instructorId", id);
+        model.addAttribute("reviews", reviews);
+        model.addAttribute("totalReviews", reviews.size());
+
+        model.addAttribute("averageRating",
+                String.format(Locale.US, "%.1f", averageRating));
+
+        model.addAttribute("fiveStarCount", fiveStarCount);
+        model.addAttribute("fourStarCount", fourStarCount);
+        model.addAttribute("threeStarCount", threeStarCount);
+        model.addAttribute("twoStarCount", twoStarCount);
+        model.addAttribute("oneStarCount", oneStarCount);
+
+        return "reviews";
+    }
+
+    @PostMapping("/{instructorId}/reviews/{reviewId}/reply")
+    public String replyToInstructorReview(
+            @PathVariable Long instructorId,
+            @PathVariable Long reviewId,
+            @RequestParam String reply,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            reviewService.replyToInstructorReview(instructorId, reviewId, reply);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Your reply was posted successfully."
+            );
+
+        } catch (ResponseStatusException exception) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    exception.getReason()
+            );
+        }
+
+        return "redirect:/instructors/" + instructorId + "/reviews";
     }
 
     
