@@ -1,11 +1,14 @@
 package com.example.MicroCourse.provider.controller;
 
+import com.example.MicroCourse.provider.entity.CourseEnrollment;
 import com.example.MicroCourse.provider.entity.Instructor;
 import com.example.MicroCourse.provider.entity.InstructorAccount;
 import com.example.MicroCourse.provider.service.InstructorService;
 import com.example.MicroCourse.provider.service.InstructorAccountService;
 import com.example.MicroCourse.provider.entity.Review;
 import com.example.MicroCourse.provider.service.ReviewService;
+import com.example.MicroCourse.provider.service.CourseEnrollmentService;
+import com.example.MicroCourse.provider.entity.CourseEnrollment;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,10 +31,12 @@ public class InstructorPageController {
     private final InstructorService instructorService;
     private final InstructorAccountService accountService;
     private final ReviewService reviewService;
-    public InstructorPageController(InstructorService instructorService, InstructorAccountService accountService, ReviewService reviewService) {
+    private final CourseEnrollmentService enrollmentService;
+    public InstructorPageController(InstructorService instructorService, InstructorAccountService accountService, ReviewService reviewService, CourseEnrollmentService enrollmentService) {
         this.instructorService = instructorService;
         this.accountService = accountService;
         this.reviewService = reviewService;
+        this.enrollmentService = enrollmentService;
     }
 
     @GetMapping("/login")
@@ -175,5 +180,53 @@ public class InstructorPageController {
         return "redirect:/instructors/" + instructorId + "/reviews";
     }
 
+    @GetMapping("/{id}/learners")
+    public String showInstructorLearners(@PathVariable Long id, Model model) {
+
+        Instructor instructor = instructorService.getInstructorById(id);
+
+        List<CourseEnrollment> enrollments =
+                enrollmentService.getEnrollmentsByInstructor(id);
+
+        long totalLearners = enrollments.stream()
+                .filter(enrollment -> enrollment.getCustomer() != null)
+                .map(enrollment -> enrollment.getCustomer().getId())
+                .distinct()
+                .count();
+
+        model.addAttribute("instructor", instructor);
+        model.addAttribute("instructorId", id);
+        model.addAttribute("enrollments", enrollments);
+        model.addAttribute("totalLearners", totalLearners);
+
+        return "instructor-learners";
+    }
+    
+    @PostMapping("/{instructorId}/learners/{enrollmentId}/status")
+    public String updateLearnerEnrollmentStatus(
+            @PathVariable Long instructorId,
+            @PathVariable Long enrollmentId,
+            @RequestParam String status,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            enrollmentService.updateEnrollmentStatus(
+                    instructorId, enrollmentId, status);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Enrollment status updated successfully."
+            );
+
+        } catch (RuntimeException exception) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    exception.getMessage()
+            );
+        }
+
+        return "redirect:/instructors/" + instructorId + "/learners";
+    }
     
 }

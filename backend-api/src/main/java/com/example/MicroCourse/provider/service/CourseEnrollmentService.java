@@ -109,6 +109,23 @@ public class CourseEnrollmentService {
         return enrollmentRepository.save(existing);
     }
 
+    public List<CourseEnrollment> getEnrollmentsByInstructor(Long instructorId) {
+        return enrollmentRepository.findByCourse_Instructor_Id(instructorId);
+    }
+
+    public CourseEnrollment updateEnrollmentStatus(
+            Long instructorId, Long enrollmentId, String status) {
+
+        CourseEnrollment enrollment = enrollmentRepository
+                .findByIdAndCourse_Instructor_Id(enrollmentId, instructorId)
+                .orElseThrow(() ->
+                        new RuntimeException("Enrollment not found for this instructor."));
+
+        enrollment.setStatus(status);
+
+        return enrollmentRepository.save(enrollment);
+    }
+
     public void deleteEnrollment(Long id) {
         CourseEnrollment enrollment = getEnrollmentById(id);
         enrollmentRepository.delete(enrollment);
