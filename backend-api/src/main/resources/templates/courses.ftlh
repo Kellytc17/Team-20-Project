@@ -90,14 +90,24 @@
                     <a class="nav-link" href="/instructors">Instructors</a>
                 </li>
             </ul>
-
             <div class="d-flex gap-2">
-                <a href="/instructors/login" class="btn btn-outline-light">
-                    Instructor Login
-                </a>
-                <a href="/instructors/signup" class="btn btn-light">
-                    Become an Instructor
-                </a>
+                <#if loggedInInstructorId??>
+                    <a href="/instructors/${loggedInInstructorId}" class="btn btn-light">
+                        My Profile
+                    </a>
+                    <form action="/instructors/logout" method="post">
+                        <button type="submit" class="btn btn-outline-light">
+                            Log Out
+                        </button>
+                    </form>
+                <#else>
+                    <a href="/instructors/login" class="btn btn-outline-light">
+                        Instructor Login
+                    </a>
+                    <a href="/instructors/signup" class="btn btn-light">
+                        Become an Instructor
+                    </a>
+                </#if>
             </div>
         </div>
     </div>
@@ -147,10 +157,13 @@
                                     <span class="course-topic">
                                         ${course.topic!'General'}
                                     </span>
+                                    <#if cohortCourseIds?seq_contains(course.id)>
+                                        <span class="badge bg-success ms-2">Cohort Course</span>
+                                    </#if>
                                 </div>
 
                                 <h5 class="fw-bold mb-3">
-                                    ${course.title?html}
+                                    ${course.title}
                                 </h5>
 
                                 <p class="course-description">

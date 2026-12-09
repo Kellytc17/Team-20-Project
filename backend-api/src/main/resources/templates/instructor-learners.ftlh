@@ -41,9 +41,23 @@
                 </li>
             </ul>
             <div class="d-flex gap-2">
-                <a href="/instructors/login" class="btn btn-outline-light">
-                    Log Out
-                </a>
+                <#if loggedInInstructorId??>
+                    <a href="/instructors/${loggedInInstructorId}" class="btn btn-light">
+                            My Profile
+                    </a>
+                    <form action="/instructors/logout" method="post">
+                        <button type="submit" class="btn btn-outline-light">
+                            Log Out
+                        </button>
+                    </form>
+                <#else>
+                    <a href="/instructors/login" class="btn btn-outline-light">
+                        Instructor Login
+                    </a>
+                    <a href="/instructors/signup" class="btn btn-light">
+                        Become an Instructor
+                    </a>
+                </#if>
             </div>
         </div>
     </div>
@@ -55,10 +69,10 @@
         View learners enrolled in your published courses.
     </p>
     <#if successMessage??>
-        <div class="alert alert-success">${successMessage?html}</div>
+        <div class="alert alert-success">${successMessage}</div>
     </#if>
     <#if errorMessage??>
-        <div class="alert alert-danger">${errorMessage?html}</div>
+        <div class="alert alert-danger">${errorMessage}</div>
     </#if>
     <div class="card mb-4">
         <div class="card-body">
@@ -86,17 +100,17 @@
                             <#list enrollments as enrollment>
                                 <tr>
                                     <td>
-                                        ${enrollment.customer.firstName?html}
-                                        ${enrollment.customer.lastName?html}
+                                        ${enrollment.customer.firstName}
+                                        ${enrollment.customer.lastName}
                                     </td>
                                     <td>
-                                        ${enrollment.customer.email?html}
+                                        ${enrollment.customer.email}
                                     </td>
                                     <td>
-                                        ${enrollment.course.title?html}
+                                        ${enrollment.course.title}
                                     </td>
                                     <td>
-                                        ${enrollment.status?html}
+                                        ${enrollment.status}
                                     </td>
                                     <td>
                                         <form method="POST"

@@ -33,22 +33,34 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="/#how-it-works">How It Works</a>
+                    <a class="nav-link" href="/instructors">Instructors</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="/instructors">Instructors</a>
+                    <a class="nav-link" href="/#how-it-works">How It Works</a>
                 </li>
             </ul>
 
             <div class="d-flex gap-2">
-                <a href="/instructors/login" class="btn btn-outline-light">
-                    Instructor Login
-                </a>
+                <#if loggedInInstructorId??>
+                    <a href="/instructors/${loggedInInstructorId}" class="btn btn-light">
+                        My Profile
+                    </a>
 
-                <a href="/instructors/signup" class="btn btn-outline-light">
-                    Sign Up
-                </a>
+                    <form action="/instructors/logout" method="post">
+                        <button type="submit" class="btn btn-outline-light">
+                            Log Out
+                        </button>
+                    </form>
+                <#else>
+                    <a href="/instructors/login" class="btn btn-outline-light">
+                        Instructor Login
+                    </a>
+
+                    <a href="/instructors/signup" class="btn btn-outline-light">
+                        Sign Up
+                    </a>
+                </#if>
             </div>
         </div>
     </div>
@@ -207,8 +219,11 @@
                                 <span class="badge text-bg-primary mb-2 align-self-start">
                                     ${course.topic!"Course"}
                                 </span>
+                                <#if cohortCourseIds?seq_contains(course.id)>
+                                    <span class="badge bg-success">Cohort Course</span>
+                                </#if>
                                 <h5 class="card-title fw-bold">
-                                    ${course.title?html}
+                                    ${course.title}
                                 </h5>
                                 <p class="card-text text-muted">
                                     ${course.description!""}

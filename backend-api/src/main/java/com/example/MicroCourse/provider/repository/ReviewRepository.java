@@ -15,4 +15,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     Optional<Review> findByIdAndInstructor_id(
         Long reviewId, Long instuctorId
     );
+
+    void deleteByInstructor_Id(Long instructorId);
 }

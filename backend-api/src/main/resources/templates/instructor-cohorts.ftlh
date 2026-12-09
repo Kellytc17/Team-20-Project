@@ -61,11 +61,26 @@
                     <a class="nav-link"
                        href="/instructors/${instructorId}/learners">Learners</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link active"
-                       href="/instructors/${instructorId}/cohorts">Cohorts</a>
-                </li>
             </ul>
+            <div class="d-flex gap-2">
+                <#if loggedInInstructorId??>
+                    <a href="/instructors/${loggedInInstructorId}" class="btn btn-light">
+                        My Profile
+                    </a>
+                    <form action="/instructors/logout" method="post">
+                        <button type="submit" class="btn btn-outline-light">
+                            Log Out
+                        </button>
+                    </form>
+                <#else>
+                    <a href="/instructors/login" class="btn btn-outline-light">
+                        Instructor Login
+                    </a>
+                    <a href="/instructors/signup" class="btn btn-light">
+                        Become an Instructor
+                    </a>
+                </#if>
+            </div>
         </div>
     </div>
 </nav>
@@ -75,11 +90,11 @@
     <h2 class="mb-4">Manage Cohorts</h2>
 
     <#if successMessage??>
-        <div class="alert alert-success">${successMessage?html}</div>
+        <div class="alert alert-success">${successMessage}</div>
     </#if>
 
     <#if errorMessage??>
-        <div class="alert alert-danger">${errorMessage?html}</div>
+        <div class="alert alert-danger">${errorMessage}</div>
     </#if>
 
     <div class="content-card">
@@ -100,7 +115,7 @@
                     <option value="">Select a course</option>
                     <#list courses as course>
                         <option value="${course.id}">
-                            ${course.title?html}
+                            ${course.title}
                         </option>
                     </#list>
                 </select>
@@ -151,8 +166,8 @@
                     <tbody>
                     <#list cohorts as cohort>
                         <tr>
-                            <td>${cohort.name?html}</td>
-                            <td>${cohort.course.title?html}</td>
+                            <td>${cohort.name}</td>
+                            <td>${cohort.course.title}</td>
                             <td>
                                 <#if cohort.startDate??>
                                     ${cohort.startDate}

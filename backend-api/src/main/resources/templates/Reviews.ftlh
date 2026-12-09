@@ -38,9 +38,9 @@
                 <ul class="navbar-nav me-auto">
 
                     <li class="nav-item">
-                        <a class="nav-link active"
-                           href="/">
-                            Home
+                        <a class="nav-link active" 
+                            href="/">
+                                Home
                         </a>
                     </li>
 
@@ -60,7 +60,7 @@
 
                     <li class="nav-item">
                         <a class="nav-link active"
-                           href="Learners.html">
+                           href="/instructors/${instructorId}/learners">
                             Learners
                         </a>
                     </li>
@@ -73,17 +73,27 @@
                     </li>
 
                 </ul>
-
                 <div class="d-flex gap-2">
+                    <#if loggedInInstructorId??>
+                        <a href="/instructors/${loggedInInstructorId}" class="btn btn-light">
+                             My Profile
+                        </a>
 
-                    <a href="/instructors/login" class="btn btn-outline-light">
-                        Log Out
-                    </a>
-
+                        <form action="/instructors/logout" method="post">
+                            <button type="submit" class="btn btn-outline-light">
+                                Log Out
+                            </button>
+                        </form>
+                    <#else>
+                        <a href="/instructors/login" class="btn btn-outline-light">
+                            Instructor Login
+                        </a>
+                        <a href="/instructors/signup" class="btn btn-light">
+                            Become an Instructor
+                        </a>
+                    </#if>
                 </div>
-
             </div>
-
         </div>
     </nav>
 
@@ -106,12 +116,12 @@
     <div class="container">
         <#if successMessage??>
             <div class="alert alert-success">
-                ${successMessage?html}
+                ${successMessage}
             </div>
         </#if>
           <#if errorMessage??>
-            <div class="alert alert-success">
-                ${errorMessage?html}
+            <div class="alert alert-danger">
+                ${errorMessage}
             </div>
         </#if>
         <div class="row g-4">
@@ -175,8 +185,8 @@
                                             <div>
                                                 <h5 class="fw-bold mb-1">
                                                     <#if review.customer??>
-                                                        ${review.customer.firstName?html}
-                                                        ${review.customer.lastName?html}
+                                                        ${review.customer.firstName}
+                                                        ${review.customer.lastName}
                                                     <#else>
                                                         Anonymous learner
                                                     </#if>
@@ -196,7 +206,7 @@
                                             </span>
                                         </div>
                                         <p class="mb-3">
-                                            ${(review.comment!"No comment provided.")?html}
+                                            ${(review.comment!"No comment provided.")}
                                         </p>
                                         <hr>
                                         <#if review.reply?? && review.reply?has_content>
@@ -205,7 +215,7 @@
                                                     Your Reply
                                                 </h6>
                                                 <p class="mb-0">
-                                                    ${review.reply?html}
+                                                    ${review.reply}
                                                 </p>
                                             </div>
                                         <#else>
@@ -261,19 +271,20 @@
 
             <div class="col-md-6 text-md-end">
 
-                <a href="../index.html"
-                   class="text-white text-decoration-none me-3">
+                <a href="/" class="text-white text-decoration-none me-3">
                     Home
                 </a>
 
-                <a href="provider.html"
-                   class="text-white text-decoration-none me-3">
-                   Instructor Dashboard
+                <a href="/instructors/${instructorId}" class="text-white text-decoration-none me-3">
+                    Instructor Dashboard
                 </a>
 
-                <a href="Reviews.html"
-                   class="text-white text-decoration-none">
+                <a href="/instructors/${instructorId}/reviews" class="text-white text-decoration-none me-3">
                     Reviews
+                </a>
+
+                <a href="/courses" class="text-white text-decoration-none">
+                    Browse Courses
                 </a>
 
             </div>

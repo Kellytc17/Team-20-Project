@@ -54,6 +54,25 @@
                        href="/instructors/${instructorId}/cohorts">Cohorts</a>
                 </li>
             </ul>
+            <div class="d-flex gap-2">
+                <#if loggedInInstructorId??>
+                    <a href="/instructors/${loggedInInstructorId}" class="btn btn-light">
+                        My Profile
+                    </a>
+                    <form action="/instructors/logout" method="post">
+                        <button type="submit" class="btn btn-outline-light">
+                            Log Out
+                        </button>
+                    </form>
+                <#else>
+                    <a href="/instructors/login" class="btn btn-outline-light">
+                        Instructor Login
+                    </a>
+                    <a href="/instructors/signup" class="btn btn-light">
+                        Become an Instructor
+                    </a>
+                 </#if>
+            </div>
         </div>
     </div>
 </nav>
@@ -61,22 +80,22 @@
 <div class="container page-container">
 
     <#if successMessage??>
-        <div class="alert alert-success">${successMessage?html}</div>
+        <div class="alert alert-success">${successMessage}</div>
     </#if>
 
     <#if errorMessage??>
-        <div class="alert alert-danger">${errorMessage?html}</div>
+        <div class="alert alert-danger">${errorMessage}</div>
     </#if>
 
     <div class="content-card">
-        <h2>${cohort.name?html}</h2>
+        <h2>${cohort.name}</h2>
 
         <p class="text-muted">
-            Course: ${cohort.course.title?html}
+            Course: ${cohort.course.title}
         </p>
 
         <#if cohort.description?? && cohort.description?has_content>
-            <p>${cohort.description?html}</p>
+            <p>${cohort.description}</p>
         </#if>
 
         <p>
@@ -118,9 +137,9 @@
 
                         <#list availableEnrollments as enrollment>
                             <option value="${enrollment.customer.id}">
-                                ${enrollment.customer.firstName?html}
-                                ${enrollment.customer.lastName?html}
-                                - ${enrollment.customer.email?html}
+                                ${enrollment.customer.firstName}
+                                ${enrollment.customer.lastName}
+                                ${enrollment.customer.email}
                             </option>
                         </#list>
                     </select>
@@ -154,10 +173,10 @@
                     <#list cohort.learners as learner>
                         <tr>
                             <td>
-                                ${learner.firstName?html}
-                                ${learner.lastName?html}
+                                ${learner.firstName}
+                                ${learner.lastName}
                             </td>
-                            <td>${learner.email?html}</td>
+                            <td>${learner.email}</td>
                             <td>
                                 <form method="POST"
                                       action="/instructors/${instructorId}/cohorts/${cohort.id}/remove/${learner.id}">

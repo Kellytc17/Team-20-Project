@@ -91,10 +91,24 @@
                 </li>
             </ul>
 
-            <a href="/instructors/${instructorId}/courses/new"
-               class="btn btn-light btn-sm">
-                Publish a Course
-            </a>
+            <div class="d-flex gap-2 align-items-center">
+                <#if loggedInInstructorId?? && loggedInInstructorId == instructorId> 
+                    <a href="/instructors/${instructorId}/courses/new" class="btn btn-light btn-sm">
+                        Publish a Course
+                    </a>
+                </#if>
+                <#if loggedInInstructorId??>
+                    <form action="/instructors/logout" method="post">
+                        <button type="submit" class="btn btn-outline-light btn-sm">
+                            Log Out
+                        </button>
+                    </form>
+                <#else>
+                    <a href="/instructors/login" class="btn btn-outline-light btn-sm">
+                        Instructor Login
+                    </a>
+                </#if>
+            </div>
         </div>
     </div>
 </nav>
@@ -103,7 +117,7 @@
 
     <#if successMessage??>
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            ${successMessage?html}
+            ${successMessage}
             <button type="button" class="btn-close" data-bs-dismiss="alert"
                     aria-label="Close"></button>
         </div>
@@ -119,11 +133,12 @@
                     View and keep track of the courses you have published.
                 </p>
             </div>
-
-            <a href="/instructors/${instructorId}/courses/new"
-               class="btn btn-light btn-lg">
-                + Publish New Course
-            </a>
+            <#if loggedInInstructorId?? && loggedInInstructorId == instructorId> 
+                <a href="/instructors/${instructorId}/courses/new"
+                class="btn btn-light btn-lg">
+                    + Publish New Course
+                </a>
+            </#if>
         </div>
     </div>
 
@@ -153,10 +168,13 @@
                                 <span class="course-topic">
                                     ${course.topic!'General'}
                                 </span>
+                                <#if cohortCourseIds?? && cohortCourseIds?seq_contains(course.id)>
+                                    <span class="badge bg-success ms-2">Cohort Course</span>
+                                </#if>
                             </div>
 
                             <h5 class="fw-bold mb-3">
-                                ${course.title?html}
+                                ${course.title}
                             </h5>
 
                             <p class="course-description">
@@ -183,11 +201,24 @@
                             </div>
 
                             <div class="mt-auto pt-3">
-                                <span class="badge bg-success-subtle text-success">
-                                    Published
-                                </span>
+                                 <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge bg-success-subtle text-success">
+                                        Published
+                                    </span>
+                                </div>
+                                <#if loggedInInstructorId?? && loggedInInstructorId == instructorId> 
+                                    <div class="d-flex gap-2">
+                                        <a href="/instructors/${instructorId}/courses/${course.id}/edit" class="btn btn-outline-primary btn-sm flex-fill">
+                                            Edit
+                                        </a>
+                                        <form action="/instructors/${instructorId}/courses/${course.id}/delete" method="post" class="flex-fill" onsubmit="return confirm('Are you sure you want to delete this course?');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </#if>
                             </div>
-
                         </div>
                     </div>
                 </div>
