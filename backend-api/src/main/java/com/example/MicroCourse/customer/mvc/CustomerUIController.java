@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.ui.Model;
 
 import com.example.MicroCourse.customer.entity.Customer;
@@ -22,7 +21,7 @@ public class CustomerUIController {
          System.out.println("CustomerUIController loaded");
     }
 
-
+    //Register a new user 
     @GetMapping("/register")
     public String registerForm(Model model){
 
@@ -43,10 +42,11 @@ public class CustomerUIController {
         return "CustomerTemplates/CustomerProfile";
     }
 
+    // Edit Profile Page 
     @GetMapping("/edit-details/{id}")
     public String editDetails(@PathVariable Long id, Model model) {
         model.addAttribute("customer", service.getCustomer(id));
-        return "customer/edit-details";
+        return "CustomerTemplates/EditProfile";
     }
 
     @PostMapping("/edit-details/{id}")
