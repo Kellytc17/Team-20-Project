@@ -83,8 +83,26 @@
                 </li>
             </ul>
 
-            <a href="/instructors/signup" class="btn btn-light btn-sm">
-                Create Profile
+            <#if loggedInInstructorId??>
+                <a href="/instructors/${loggedInInstructorId}"
+                    class="btn btn-light btn-sm me-2">
+                        My Profile
+                </a>
+
+                <form action="/instructors/logout" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-light btn-sm">
+                        Log Out
+                    </button>
+                </form>
+            <#else>
+                <a href="/instructors/login" class="btn btn-light btn-sm me-2">
+                    Log In
+                </a>
+
+                <a href="/instructors/signup" class="btn btn-outline-light btn-sm">
+                    Create Profile
+                 </a>
+            </#if>
             </a>
         </div>
     </div>
@@ -94,14 +112,14 @@
 
     <#if successMessage??>
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            ${successMessage?html}
+            ${successMessage}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     </#if>
 
     <div class="profile-header mb-4">
         <p class="text-uppercase small mb-2">Instructor Dashboard</p>
-        <h2 class="fw-bold mb-2">${instructor.name?html}</h2>
+        <h2 class="fw-bold mb-2">${instructor.name}</h2>
         <p class="mb-0">Manage your profile, courses, reviews, and learners.</p>
     </div>
 
@@ -130,39 +148,40 @@
             </div>
         </div>
 
-        <div class="col-lg-4">
-            <div class="card content-card h-100">
-                <div class="card-body p-4">
-                    <h4 class="fw-bold mb-3">Quick Actions</h4>
+        <#if loggedInInstructorId?? && loggedInInstructorId == instructor.id>
+            <div class="col-lg-4">
+                <div class="card content-card h-100">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold mb-3">Quick Actions</h4>
 
-                    <a href="/instructors/${instructor.id}/courses/new"
-                       class="btn btn-primary w-100 mb-2">
-                        Publish a Course
-                    </a>
+                        <a href="/instructors/${instructor.id}/courses/new"
+                            class="btn btn-primary w-100 mb-2">
+                                Publish a Course
+                        </a>
 
-                    <a href="/instructors/${instructor.id}/courses"
-                       class="btn btn-outline-primary w-100 mb-2">
-                        View My Courses
-                    </a>
+                        <a href="/instructors/${instructor.id}/courses"
+                            class="btn btn-outline-primary w-100 mb-2">
+                                View My Courses
+                        </a>
 
-                    <a href="/instructors/${instructor.id}/reviews"
-                       class="btn btn-outline-primary w-100 mb-2">
-                        Manage Reviews
-                    </a>
+                        <a href="/instructors/${instructor.id}/reviews"
+                            class="btn btn-outline-primary w-100 mb-2">
+                                Manage Reviews
+                        </a>
 
-                    <a href="/instructors/${instructor.id}/learners"
-                       class="btn btn-outline-primary w-100 mb-2">
-                        Manage Learners
-                    </a>
+                        <a href="/instructors/${instructor.id}/learners"
+                            class="btn btn-outline-primary w-100 mb-2">
+                            Manage Learners
+                        </a>
 
-                    <a href="/instructors/${instructor.id}/cohorts"
-                       class="btn btn-outline-primary w-100">
-                        Manage Cohorts
-                    </a>
+                        <a href="/instructors/${instructor.id}/cohorts"
+                            class="btn btn-outline-primary w-100">
+                            Manage Cohorts
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
-
+        </#if>
     </div>
 
     <div class="card content-card mt-4">
@@ -174,14 +193,15 @@
                     Permanently remove this instructor profile.
                 </p>
             </div>
-
-            <form action="/instructors/${instructor.id}/delete"
-                  method="post"
-                  onsubmit="return confirm('Are you sure you want to delete this instructor?');">
-                <button type="submit" class="btn btn-outline-danger">
-                    Delete Profile
-                </button>
-            </form>
+            <#if loggedInInstructorId?? && loggedInInstructorId == instructor.id>
+                <form action="/instructors/${instructor.id}/delete"
+                    method="post"
+                    onsubmit="return confirm('Are you sure you want to delete this instructor?');">
+                    <button type="submit" class="btn btn-outline-danger">
+                        Delete Profile
+                    </button>
+                </form>
+            </#if>
         </div>
     </div>
 

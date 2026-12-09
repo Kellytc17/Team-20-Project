@@ -84,6 +84,25 @@
                     </a>
                 </li>
             </ul>
+            <div class="d-flex gap-2">
+                <#if loggedInInstructorId??>
+                    <a href="/instructors/${loggedInInstructorId}" class="btn btn-light">
+                        My Profile
+                    </a>
+                    <form action="/instructors/logout" method="post">
+                        <button type="submit" class="btn btn-outline-light">
+                            Log Out
+                        </button>
+                    </form>
+                <#else>
+                    <a href="/instructors/login" class="btn btn-outline-light">
+                        Instructor Login
+                    </a>
+                    <a href="/instructors/signup" class="btn btn-light">
+                        Become an Instructor
+                    </a>
+                </#if>
+            </div>
         </div>
     </div>
 </nav>
@@ -100,7 +119,7 @@
 
     <#if errorMessage??>
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            ${errorMessage?html}
+            ${errorMessage}
             <button type="button" class="btn-close" data-bs-dismiss="alert"
                     aria-label="Close"></button>
         </div>

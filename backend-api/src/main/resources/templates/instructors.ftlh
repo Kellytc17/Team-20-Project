@@ -101,14 +101,24 @@
                     <a class="nav-link" href="/courses">Browse Courses</a>
                 </li>
             </ul>
-
             <div class="d-flex gap-2">
-                <a href="/instructors/login" class="btn btn-outline-light">
-                    Log In
-                </a>
-                <a href="/instructors/signup" class="btn btn-light">
-                    Sign Up
-                </a>
+                <#if loggedInInstructorId??>
+                    <a href="/instructors/${loggedInInstructorId}" class="btn btn-light">
+                        My Profile
+                    </a>
+                    <form action="/instructors/logout" method="post">
+                        <button type="submit" class="btn btn-outline-light">
+                            Log Out
+                        </button>
+                    </form>
+                <#else>
+                    <a href="/instructors/login" class="btn btn-outline-light">
+                        Instructor Login
+                    </a>
+                    <a href="/instructors/signup" class="btn btn-light">
+                        Become an Instructor
+                    </a>
+                </#if>
             </div>
         </div>
     </div>
@@ -168,18 +178,18 @@
                 <#list instructors as instructor>
 
                     <div class="col-md-6 col-lg-4 instructor-card"
-                         data-search="${((instructor.name!'')?lower_case + ' ' + (instructor.areasOfExpertise!'')?lower_case + ' ' + (instructor.qualifications!'')?lower_case)?html}">
+                         data-search="${((instructor.name!'')?lower_case + ' ' + (instructor.areasOfExpertise!'')?lower_case + ' ' + (instructor.qualifications!'')?lower_case)}">
 
                         <div class="card h-100">
                             <div class="card-body p-4 d-flex flex-column">
 
                                 <div class="text-center mb-3">
                                     <div class="instructor-avatar">
-                                        ${(instructor.name!'I')?substring(0,1)?upper_case?html}
+                                        ${(instructor.name!'I')?substring(0,1)?upper_case}
                                     </div>
 
                                     <h4 class="fw-bold mb-1">
-                                        ${instructor.name?html}
+                                        ${instructor.name}
                                     </h4>
 
                                     <p class="text-primary fw-semibold mb-0">

@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import jakarta.servlet.http.HttpSession;
+
 @Controller
 @RequestMapping("/instructors/{instructorId}/cohorts")
 public class CohortController {
@@ -35,10 +37,20 @@ public class CohortController {
         this.enrollmentService = enrollmentService;
     }
 
+    private boolean isOwner(Long instructorId, HttpSession session) {
+        Long loggedInInstructorId =
+                (Long) session.getAttribute("instructorId");
+
+        return loggedInInstructorId != null
+                && loggedInInstructorId.equals(instructorId);
+    }
+
     @GetMapping
-    public String showCohorts(
-            @PathVariable Long instructorId,
-            Model model) {
+    public String showCohorts( @PathVariable Long instructorId, Model model, HttpSession session) {
+
+        if (!isOwner(instructorId, session)) {
+            return "redirect:/instructors/" + instructorId;
+        }
 
         List<Cohort> cohorts =
                 cohortService.getCohortsByInstructor(instructorId);
@@ -61,7 +73,11 @@ public class CohortController {
             @RequestParam(required = false) String description,
             @RequestParam(required = false) LocalDate startDate,
             @RequestParam(required = false) LocalDate endDate,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes, HttpSession session) {
+
+        if (!isOwner(instructorId, session)) {
+            return "redirect:/instructors/" + instructorId;
+        }
 
         try {
             cohortService.createCohort(
@@ -87,7 +103,11 @@ public class CohortController {
     public String showCohortDetails(
             @PathVariable Long instructorId,
             @PathVariable Long cohortId,
-            Model model) {
+            Model model, HttpSession session) {
+
+        if (!isOwner(instructorId, session)) {
+            return "redirect:/instructors/" + instructorId;
+        }
 
         Cohort cohort =
                 cohortService.getCohortById(instructorId, cohortId);
@@ -122,7 +142,11 @@ public class CohortController {
             @PathVariable Long instructorId,
             @PathVariable Long cohortId,
             @RequestParam Long customerId,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes, HttpSession session) {
+
+        if (!isOwner(instructorId, session)) {
+            return "redirect:/instructors/" + instructorId;
+        }
 
         try {
             cohortService.assignLearner(
@@ -145,7 +169,11 @@ public class CohortController {
             @PathVariable Long instructorId,
             @PathVariable Long cohortId,
             @PathVariable Long customerId,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes, HttpSession session) {
+
+        if (!isOwner(instructorId, session)) {
+            return "redirect:/instructors/" + instructorId;
+        }
 
         try {
             cohortService.removeLearner(
@@ -167,7 +195,11 @@ public class CohortController {
     public String deleteCohort(
             @PathVariable Long instructorId,
             @PathVariable Long cohortId,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes, HttpSession session) {
+
+        if (!isOwner(instructorId, session)) {
+            return "redirect:/instructors/" + instructorId;
+        }
 
         try {
             cohortService.deleteCohort(instructorId, cohortId);

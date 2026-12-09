@@ -15,4 +15,6 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
     Optional<CourseEnrollment> findByIdAndCourse_Instructor_Id(Long enrollmentId, Long instructorId);
 
     List<CourseEnrollment> findByCourse_Instructor_Id(Long instructorId);
+
+    void deleteByCourse_Id(Long courseId);
 }

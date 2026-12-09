@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface LessonRepository extends JpaRepository<Lesson, Long> {
+    void deleteByCourse_Instructor_Id(Long instructorId);
+    void deleteByCourse_Id(Long courseId);
 }

@@ -8,7 +8,6 @@ import com.example.MicroCourse.provider.service.InstructorAccountService;
 import com.example.MicroCourse.provider.entity.Review;
 import com.example.MicroCourse.provider.service.ReviewService;
 import com.example.MicroCourse.provider.service.CourseEnrollmentService;
-import com.example.MicroCourse.provider.entity.CourseEnrollment;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,9 +19,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 import java.util.Locale;
+
+import jakarta.servlet.http.HttpSession;
 
 
 @Controller 
@@ -32,11 +34,20 @@ public class InstructorPageController {
     private final InstructorAccountService accountService;
     private final ReviewService reviewService;
     private final CourseEnrollmentService enrollmentService;
-    public InstructorPageController(InstructorService instructorService, InstructorAccountService accountService, ReviewService reviewService, CourseEnrollmentService enrollmentService) {
+    private final PasswordEncoder passwordEncoder;
+    public InstructorPageController(InstructorService instructorService, InstructorAccountService accountService, ReviewService reviewService, CourseEnrollmentService enrollmentService, PasswordEncoder passwordEncoder) {
         this.instructorService = instructorService;
         this.accountService = accountService;
         this.reviewService = reviewService;
         this.enrollmentService = enrollmentService;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+     private boolean isLoggedInInstructor(Long instructorId, HttpSession session) {
+        Long loggedInInstructorId = (Long) session.getAttribute("instructorId");
+
+        return loggedInInstructorId != null
+                && loggedInInstructorId.equals(instructorId);
     }
 
     @GetMapping("/login")
@@ -45,14 +56,16 @@ public class InstructorPageController {
     }
 
     @PostMapping("/login")
-    public String loginInstructor(@RequestParam String email, @RequestParam String password, Model model) {
+    public String loginInstructor(@RequestParam String email, @RequestParam String password, Model model, HttpSession session) {
         try {
             InstructorAccount account = accountService.getAccountByEmail(email);
 
-            if (!account.getPassword().equals(password)) {
+            if (!passwordEncoder.matches(password, account.getPassword())) {
                 model.addAttribute("errorMessage", "Incorrect email or password");
                 return "instructor-login";
             }
+
+            session.setAttribute("instructorId", account.getInstructor().getId());
 
             return "redirect:/instructors/" + account.getInstructor().getId();
         } catch (RuntimeException e) {
@@ -69,7 +82,7 @@ public class InstructorPageController {
 
     @PostMapping("/signup")
     public String createInstructor(
-        @ModelAttribute Instructor instructor, @RequestParam String email, @RequestParam String password, RedirectAttributes redirectAttributes, Model model) {
+        @ModelAttribute Instructor instructor, @RequestParam String email, @RequestParam String password, RedirectAttributes redirectAttributes, Model model, HttpSession session) {
             if(accountService.emailExists(email)){
                 model.addAttribute("instructor", instructor);
                 model.addAttribute("errorMessage", "Email is already registered");
@@ -78,12 +91,19 @@ public class InstructorPageController {
       Instructor savedInstructor = instructorService.createInstructor(instructor);
       InstructorAccount account = new InstructorAccount();
       account.setEmail(email);
-      account.setPassword(password);
+      account.setPassword(passwordEncoder.encode(password));
       account.setInstructor(savedInstructor);
       accountService.createAccount(account);
+      session.setAttribute("instructorId", savedInstructor.getId());
       redirectAttributes.addFlashAttribute("successMessage", "Instructor profile created successfully");
       return "redirect:/instructors/" + savedInstructor.getId();      
         
+    }
+
+    @PostMapping("/logout")
+    public String logoutInstructor(HttpSession session) {
+        session.invalidate();
+        return "redirect:/instructors/login";
     }
 
     @GetMapping
@@ -93,9 +113,7 @@ public class InstructorPageController {
     }
 
     @GetMapping("/{id}")
-    public String showInstructorProfile(
-        @org.springframework.web.bind.annotation.PathVariable Long id,
-        Model model) {
+    public String showInstructorProfile(@PathVariable Long id, Model model) {
 
     Instructor instructor = instructorService.getInstructorById(id);
     model.addAttribute("instructor", instructor);
@@ -104,14 +122,25 @@ public class InstructorPageController {
     
     }
 
-    @PostMapping("/{id}/delete")
-    public String deleteInstructor(@PathVariable Long id) {
+   @PostMapping("/{id}/delete")
+    public String deleteInstructor(@PathVariable Long id, HttpSession session) {
+        Long loggedInInstructorId = (Long) session.getAttribute("instructorId");
+
+        if (loggedInInstructorId == null || !loggedInInstructorId.equals(id)) {
+            return "redirect:/instructors";
+        }
+
         instructorService.deleteInstructor(id);
+        session.invalidate();
+
         return "redirect:/instructors";
     }
 
     @GetMapping("/{id}/reviews")
-    public String showInstructorReviews(@PathVariable Long id, Model model) {
+    public String showInstructorReviews(@PathVariable Long id, Model model, HttpSession session) {
+        if (!isLoggedInInstructor(id, session)) {
+            return "redirect:/instructors/" + id;
+        }
 
         Instructor instructor = instructorService.getInstructorById(id);
 
@@ -159,7 +188,11 @@ public class InstructorPageController {
             @PathVariable Long instructorId,
             @PathVariable Long reviewId,
             @RequestParam String reply,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes, HttpSession session) {
+
+        if (!isLoggedInInstructor(instructorId, session)) {
+            return "redirect:/instructors/" + instructorId;
+        }
 
         try {
             reviewService.replyToInstructorReview(instructorId, reviewId, reply);
@@ -181,7 +214,10 @@ public class InstructorPageController {
     }
 
     @GetMapping("/{id}/learners")
-    public String showInstructorLearners(@PathVariable Long id, Model model) {
+    public String showInstructorLearners(@PathVariable Long id, Model model, HttpSession session) {
+        if (!isLoggedInInstructor(id, session)) {
+            return "redirect:/instructors/" + id;
+        }
 
         Instructor instructor = instructorService.getInstructorById(id);
 
@@ -207,8 +243,12 @@ public class InstructorPageController {
             @PathVariable Long instructorId,
             @PathVariable Long enrollmentId,
             @RequestParam String status,
-            RedirectAttributes redirectAttributes) {
-
+            RedirectAttributes redirectAttributes, HttpSession session) {
+        
+        if (!isLoggedInInstructor(instructorId, session)) {
+            return "redirect:/instructors/" + instructorId;
+        }
+        
         try {
             enrollmentService.updateEnrollmentStatus(
                     instructorId, enrollmentId, status);
