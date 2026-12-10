@@ -6,18 +6,24 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.ui.Model;
+import jakarta.servlet.http.HttpSession;
+
 
 import com.example.MicroCourse.customer.entity.Customer;
 import com.example.MicroCourse.customer.service.CustomerService;
+import com.example.MicroCourse.provider.service.CourseService;
 
 @Controller 
 @RequestMapping("/customers")
 public class CustomerUIController {
     private final CustomerService service; 
+    private final CourseService courseService; 
 
-    public CustomerUIController(CustomerService service){
+    public CustomerUIController(CustomerService service, CourseService courseService){
         this.service = service;
+        this.courseService = courseService;
          System.out.println("CustomerUIController loaded");
     }
 
@@ -63,6 +69,40 @@ public class CustomerUIController {
         service.updateProfile(id, customer);
 
         return "redirect:/customers/profile/" + id;
+    }
+
+    // View Enrolled Courses
+    @GetMapping("/course/{courseId}") 
+    public String courseDetails(@PathVariable Long courseId, @PathVariable Long customerId, Model model) {
+        model.addAttribute("course", courseService.getCourseById(courseId));
+        model.addAttribute("customer",service.getCustomer(customerId));
+        
+        return "course-details";
+    }
+
+    // Login 
+    @GetMapping("/login")
+    public String loginPage() {
+        return "CustomerTemplates/customer-login";
+    }
+
+    @PostMapping("/login")
+    public String login(@RequestParam String userName,@RequestParam String password,
+                        HttpSession session, Model model) {
+        try {
+
+            Customer customer = service.loginByUserName(userName, password);
+
+            session.setAttribute("customerId", customer.getId());
+
+            return "redirect:/customers/CustomerDashboard/" + customer.getId();
+
+        } catch (RuntimeException e) {
+
+            model.addAttribute("errorMessage", e.getMessage());
+
+            return "CustomerTemplates/customer-login";
+        }
     }
 
 }
