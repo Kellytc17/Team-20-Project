@@ -73,9 +73,8 @@ public class CustomerUIController {
 
     // View Enrolled Courses
     @GetMapping("/course/{courseId}") 
-    public String courseDetails(@PathVariable Long courseId, @PathVariable Long customerId, Model model) {
+    public String courseDetails(@PathVariable Long courseId, Model model) {
         model.addAttribute("course", courseService.getCourseById(courseId));
-        model.addAttribute("customer",service.getCustomer(customerId));
         
         return "course-details";
     }
@@ -95,7 +94,7 @@ public class CustomerUIController {
 
             session.setAttribute("customerId", customer.getId());
 
-            return "redirect:/customers/CustomerDashboard/" + customer.getId();
+            return "redirect:/customers/dashboard/" + customer.getId();
 
         } catch (RuntimeException e) {
 

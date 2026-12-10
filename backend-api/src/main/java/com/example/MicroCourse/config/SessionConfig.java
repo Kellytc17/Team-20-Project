@@ -11,4 +11,9 @@ public class SessionConfig {
     public Long loggedInInstructorId(HttpSession session) {
         return (Long) session.getAttribute("instructorId");
     }
+
+    @ModelAttribute("loggedInCustomerId")
+    public Long loggedInCustomerId(HttpSession session) {
+        return (Long) session.getAttribute("customerId");
+    }
 }

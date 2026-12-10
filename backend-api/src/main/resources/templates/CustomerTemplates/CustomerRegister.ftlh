@@ -10,7 +10,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
   <div class="container-fluid">
 
-    <a class="navbar-brand fw-bold" href="#">
+    <a class="navbar-brand fw-bold" href="/">
       MicroCourse
     </a>
 
@@ -24,26 +24,14 @@
       <ul class="navbar-nav ms-auto">
 
         <li class="nav-item">
+          <a class="nav-link active" aria-current="page" href="/">
+            Home
+          </a>
+        </li>
+
+        <li class="nav-item">
           <a class="nav-link active" aria-current="page" href="signup-learner.html">
             Sign Up
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a class="nav-link" href="learner-profile.html">
-            Profile
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a class="nav-link" href="learner-courses.html">
-            Courses
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a class="nav-link" href="#">
-            About
           </a>
         </li>
 
@@ -99,7 +87,7 @@
 
                  <div class="text-center mt-3">
                     <small>Registering as an instructor?</small><br>
-                    <a href="instructor-sign-up.html" class="text-primary">Click here</a>
+                    <a href="/instructors/signup" class="text-primary">Click here</a>
                 </div>
             </form>
 
