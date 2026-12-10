@@ -82,6 +82,19 @@ public class ReviewService {
         return reviewRepository.save(existing);
     }
 
+    public Review replyToInstructorReview(
+            Long instructorId, Long reviewId, String reply) {
+        if (reply == null || reply.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Reply cannot be empty.");
+        }
+        Review existing = reviewRepository 
+                .findByIdAndInstructor_id(reviewId, instructorId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Review not found for this instructor."));
+
+                existing.setReply(reply.trim());
+                return reviewRepository.save(existing);
+            }
+
     public void deleteReview(Long id) {
         Review existing = getReviewById(id);
         reviewRepository.delete(existing);
