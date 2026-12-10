@@ -100,9 +100,63 @@
 
         <div class="mt-4">
 
-            <button class="btn btn-success">
-                Enroll Now
-            </button>
+            <form method="post"
+      action="/customers/enroll/${course.id}">
+
+                <button type="submit"
+                        class="btn btn-success">
+                    Enroll Now
+                </button>
+
+            </form>
+
+            <hr>
+
+<h4>Leave a Review</h4>
+
+<form method="post"
+      action="/customers/review/${course.instructor.id}">
+
+    <div class="mb-3">
+        <label class="form-label">
+            Rating
+        </label>
+
+        <select name="rating"
+                class="form-select">
+
+            <option value="5">5 Stars</option>
+            <option value="4">4 Stars</option>
+            <option value="3">3 Stars</option>
+            <option value="2">2 Stars</option>
+            <option value="1">1 Star</option>
+
+        </select>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label class="form-label">
+                Comment
+            </label>
+
+            <textarea name="comment"
+                    class="form-control"
+                    rows="4"
+                    required>
+            </textarea>
+
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            Submit Review
+
+        </button>
+
+    </form>
 
             <a href="/courses"
                class="btn btn-outline-secondary ms-2">

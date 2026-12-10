@@ -99,11 +99,13 @@
             </div>
 
             <div class="col-md-6">
-                <a href="#"
-                   class="btn btn-primary w-100">
+                <a href="/customers/my-courses"
+                class="btn btn-primary w-100">
                     My Courses
                 </a>
             </div>
+
+            
 
             <div class="col-md-6">
                 <a href="#"

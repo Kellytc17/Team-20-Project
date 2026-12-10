@@ -14,19 +14,32 @@ import jakarta.servlet.http.HttpSession;
 import com.example.MicroCourse.customer.entity.Customer;
 import com.example.MicroCourse.customer.service.CustomerService;
 import com.example.MicroCourse.provider.service.CourseService;
+import com.example.MicroCourse.provider.entity.Course;
+import com.example.MicroCourse.provider.entity.CourseEnrollment;
+import com.example.MicroCourse.provider.service.CourseEnrollmentService;
+import com.example.MicroCourse.provider.service.InstructorService;
+import com.example.MicroCourse.provider.service.ReviewService;
+import com.example.MicroCourse.provider.entity.Review;
+import com.example.MicroCourse.provider.entity.Instructor;
+
 
 @Controller 
 @RequestMapping("/customers")
 public class CustomerUIController {
     private final CustomerService service; 
     private final CourseService courseService; 
+    private final CourseEnrollmentService enrollmentService; 
+    private final InstructorService instructorService;
+private final ReviewService reviewService;
 
-    public CustomerUIController(CustomerService service, CourseService courseService){
-        this.service = service;
-        this.courseService = courseService;
-         System.out.println("CustomerUIController loaded");
-    }
-
+    public CustomerUIController(CustomerService service,CourseService courseService,
+        CourseEnrollmentService enrollmentService,InstructorService instructorService,ReviewService reviewService) {
+    this.service = service;
+    this.courseService = courseService;
+    this.enrollmentService = enrollmentService;
+    this.instructorService = instructorService;
+    this.reviewService = reviewService;
+}
     //Register a new user 
     @GetMapping("/register")
     public String registerForm(Model model){
@@ -103,5 +116,77 @@ public class CustomerUIController {
             return "CustomerTemplates/customer-login";
         }
     }
+
+    @PostMapping("/review/{instructorId}")
+    public String submitReview(
+            @PathVariable Long instructorId,
+            @RequestParam Integer rating,
+            @RequestParam String comment,
+            HttpSession session) {
+
+        Long customerId =
+                (Long) session.getAttribute("customerId");
+
+        Customer customer =
+                service.getCustomer(customerId);
+
+        Instructor instructor =
+                instructorService.getInstructorById(
+                        instructorId);
+
+        Review review =
+                new Review();
+
+        review.setCustomer(customer);
+        review.setInstructor(instructor);
+        review.setRating(rating);
+        review.setComment(comment);
+
+        reviewService.createReview(review);
+
+        return "redirect:/customers/dashboard/"
+                + customerId;
+    }
+
+    @PostMapping("/enroll/{courseId}")
+public String enroll(
+        @PathVariable Long courseId,
+        HttpSession session) {
+
+    Long customerId =
+            (Long) session.getAttribute("customerId");
+
+    Customer customer =
+            service.getCustomer(customerId);
+
+    Course course =
+            courseService.getCourseById(courseId);
+
+    CourseEnrollment enrollment =
+            new CourseEnrollment();
+
+    enrollment.setCustomer(customer);
+    enrollment.setCourse(course);
+    enrollment.setStatus("ENROLLED");
+
+    enrollmentService.createEnrollment(enrollment);
+
+    return "redirect:/customers/dashboard/" + customerId;
+}
+
+@GetMapping("/my-courses")
+public String myCourses(
+        HttpSession session,
+        Model model) {
+
+    Long customerId =
+            (Long) session.getAttribute("customerId");
+
+    model.addAttribute(
+            "enrollments",
+            enrollmentService.getEnrollmentsByCustomer(customerId));
+
+    return "CustomerTemplates/MyCourses";
+}
 
 }
