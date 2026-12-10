@@ -70,7 +70,7 @@
             <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-success"> Save Changes </button>
 
-                <a href="/customers/profile/${customer.id}" class="btn btn-secondary">
+                <a href="/customers/dashboard/${customer.id}" class="btn btn-secondary">
                     Cancel
                 </a>
             </div>

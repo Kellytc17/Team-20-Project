@@ -32,7 +32,7 @@ public class CustomerUIController {
     @PostMapping("/register")
     public String registerCustomer(@ModelAttribute Customer customer){
         Customer savedCustomer = service.registerCustomer(customer);
-        return "redirect:/customers/profile/" + savedCustomer.getId();
+        return "redirect:/customers/dashboard/" + savedCustomer.getId();
     }
     
     
@@ -40,6 +40,15 @@ public class CustomerUIController {
     public String profile(@PathVariable Long id, Model model) {
         model.addAttribute("customer", service.getCustomer(id));
         return "CustomerTemplates/CustomerProfile";
+    }
+
+    // Dashboard Mappings
+    @GetMapping("/dashboard/{id}")
+    public String dashboard(@PathVariable Long id, Model model) {
+        model.addAttribute("customer", service.getCustomer(id));
+
+        return "CustomerTemplates/CustomerDashboard"; 
+
     }
 
     // Edit Profile Page 
