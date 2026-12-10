@@ -53,12 +53,12 @@
                         </button>
                     </form>
                 <#else>
-                    <a href="/instructors/login" class="btn btn-outline-light">
-                        Instructor Login
+                    <a href="/login" class="btn btn-outline-light">
+                        Login
                     </a>
 
-                    <a href="/instructors/signup" class="btn btn-outline-light">
-                        Sign Up
+                    <a href="/register" class="btn btn-light">
+                        Register
                     </a>
                 </#if>
             </div>

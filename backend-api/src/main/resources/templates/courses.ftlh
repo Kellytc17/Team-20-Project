@@ -101,11 +101,12 @@
                         </button>
                     </form>
                 <#else>
-                    <a href="/instructors/login" class="btn btn-outline-light">
-                        Instructor Login
+                    <a href="/login" class="btn btn-outline-light">
+                        Login
                     </a>
-                    <a href="/instructors/signup" class="btn btn-light">
-                        Become an Instructor
+
+                    <a href="/register" class="btn btn-light">
+                        Register
                     </a>
                 </#if>
             </div>
@@ -185,15 +186,26 @@
                                     </#if>
                                 </div>
 
-                                <div class="mt-auto pt-3 d-flex justify-content-between
-                                            align-items-center">
+                               <div class="mt-auto pt-3">
+
+                                <div class="d-flex justify-content-between align-items-center mb-3">
                                     <div>
-                                        <small class="text-muted d-block">Course Price</small>
+                                        <small class="text-muted d-block">
+                                            Course Price
+                                        </small>
+
                                         <span class="fs-4 fw-bold text-primary">
                                             $${course.price!0}
                                         </span>
                                     </div>
                                 </div>
+
+                                <a href="/customers/course/${course.id}"
+                                class="btn btn-primary w-100">
+                                    View Details
+                                </a>
+
+                            </div>
 
                             </div>
                         </div>
